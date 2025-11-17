@@ -5,13 +5,13 @@ AES encryption/decryption for react-native
 ## Installation
 
 ```sh
-npm install --save react-native-aes-crypto
+npm install --save @ably/react-native-aes
 ```
 
 or
 
 ```sh
-yarn add react-native-aes-crypto
+yarn add @ably/react-native-aes
 ```
 
 ### Installation (iOS)
@@ -21,54 +21,6 @@ yarn add react-native-aes-crypto
 ```sh
 cd ios
 pod install
-```
-
-##### Using React Native Link (React Native 0.59 and lower)
-
-Run `react-native link react-native-aes-crypto` after which you should be able to use this library on iOS.
-
-### Installation (Android)
-
-##### React Native 0.60 and higher
-
--   Linking is done automatically
-
-##### Using React Native Link (React Native 0.59 and lower)
-
--   In `android/settings.gradle`
-
-```gradle
-...
-include ':react-native-aes-crypto'
-project(':react-native-aes-crypto').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-aes-crypto/android')
-```
-
--   In `android/app/build.gradle`
-
-```gradle
-...
-dependencies {
-    ...
-    compile project(':react-native-aes-crypto')
-}
-```
-
--   register module (in MainApplication.java)
-
-```java
-......
-import com.tectiv3.aes.AesPackage;
-
-......
-
-@Override
-protected List<ReactPackage> getPackages() {
-   ......
-   new AesPackage(),
-   // or
-   // packages.add(new AesPackage());
-   ......
-}
 ```
 
 ## Usage
@@ -81,7 +33,7 @@ protected List<ReactPackage> getPackages() {
 
 ```js
 import { NativeModules, Platform } from 'react-native'
-import Aes from 'react-native-aes-crypto'
+const { Aes } = NativeModules
 
 const generateKey = (password, salt, cost, length) => Aes.pbkdf2(password, salt, cost, length, 'sha256')
 

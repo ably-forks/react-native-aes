@@ -1,11 +1,21 @@
 {
-    "name": "react-native-aes-crypto",
-    "version": "3.2.1",
+    "name": "@ably/react-native-aes",
+    "version": "0.0.1",
     "description": "AES crypto native module for react-native",
     "main": "index.js",
     "types": "index.d.ts",
-    "author": "tectiv3",
+    "author": "ably",
     "license": "MIT",
+    "files": [
+      "/android",
+      "/ios",
+      "/index.js",
+      "/index.d.ts",
+      "react-native-aes.podspec",
+      "package.json",
+      "LICENSE",
+      "README.md"
+    ],
     "keywords": [
         "react-native",
         "react-component",
@@ -23,13 +33,13 @@
         "hmac512",
         "uuid"
     ],
-    "homepage": "https://github.com/tectiv3/react-native-aes",
+    "homepage": "https://github.com/ably-forks/react-native-aes",
     "bugs": {
-        "url": "https://github.com/tectiv3/react-native-aes/issues"
+        "url": "https://github.com/ably-forks/react-native-aes/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git://github.com/tectiv3/react-native-aes.git"
+        "url": "git://github.com/ably-forks/react-native-aes.git"
     },
     "scripts": {
         "test": "echo \"Error: no test specified\" && exit 1"
