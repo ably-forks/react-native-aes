@@ -1,6 +1,6 @@
 {
     "name": "@ably/react-native-aes",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "AES crypto native module for react-native",
     "main": "index.js",
     "types": "index.d.ts",
@@ -11,27 +11,27 @@
       "/ios",
       "/index.js",
       "/index.d.ts",
+      "/spec",
       "react-native-aes.podspec",
       "package.json",
       "LICENSE",
       "README.md"
     ],
+    "codegenConfig": {
+      "name": "NativeAesSpec",
+      "type": "modules",
+      "jsSrcsDir": "spec",
+      "android": {
+        "javaPackageName": "com.ably.rn"
+      }
+    },
     "keywords": [
         "react-native",
-        "react-component",
         "ios",
         "android",
         "aes",
         "crypto",
-        "mobile",
-        "async",
-        "sha1",
-        "sha256",
-        "sha512",
-        "pbkdf2",
-        "hmac256",
-        "hmac512",
-        "uuid"
+        "mobile"
     ],
     "homepage": "https://github.com/ably-forks/react-native-aes",
     "bugs": {

@@ -25,80 +25,60 @@ pod install
 
 ## Usage
 
-### Demo project
-
-[link](https://github.com/tectiv3/react-native-aes-demo)
+This library uses React Native TurboModules for optimal performance.
 
 ### Example
 
 ```js
-import { NativeModules, Platform } from 'react-native'
-const { Aes } = NativeModules
+import { encrypt, decrypt } from '@ably/react-native-aes';
 
-const generateKey = (password, salt, cost, length) => Aes.pbkdf2(password, salt, cost, length, 'sha256')
-
-const encryptData = (text, key) => {
-    return Aes.randomKey(16).then(iv => {
-        return Aes.encrypt(text, key, iv, 'aes-256-cbc').then(cipher => ({
-            cipher,
-            iv,
-        }))
-    })
-}
-
-const decryptData = (encryptedData, key) => Aes.decrypt(encryptedData.cipher, key, encryptedData.iv, 'aes-256-cbc')
-
-try {
-    generateKey('Arnold', 'salt', 5000, 256).then(key => {
-        console.log('Key:', key)
-        encryptData('These violent delights have violent ends', key)
-            .then(({ cipher, iv }) => {
-                console.log('Encrypted:', cipher)
-
-                decryptData({ cipher, iv }, key)
-                    .then(text => {
-                        console.log('Decrypted:', text)
-                    })
-                    .catch(error => {
-                        console.log(error)
-                    })
-
-                Aes.hmac256(cipher, key).then(hash => {
-                    console.log('HMAC', hash)
-                })
-            })
-            .catch(error => {
-                console.log(error)
-            })
-    })
-} catch (e) {
-    console.error(e)
-}
-```
-
-#### Or
-
-```js
-async function asyncDecrypt(cipher, key, iv) {
+async function encryptData() {
     try {
-        var text = await decryptData({ cipher, iv }, key)
-        console.log(text)
-        return text
+        // Algorithm name (e.g., 'aes-128-cbc', 'aes-256-cbc', 'aes-128-ctr', 'aes-256-ctr')
+        const algorithm = 'aes-256-cbc';
+
+        // Convert your key, iv, and data to ArrayBuffers
+        const key = new Uint8Array(32); // 32 bytes for AES-256
+        const iv = new Uint8Array(16);  // 16 bytes for AES IV
+        const data = new TextEncoder().encode('Hello World');
+
+        const encryptedData = await encrypt(
+            algorithm,
+            iv.buffer,
+            key.buffer,
+            data.buffer
+        );
+
+        console.log('Encrypted:', new Uint8Array(encryptedData));
+
+        // Decrypt the data
+        const decryptedData = await decrypt(
+            algorithm,
+            iv.buffer,
+            key.buffer,
+            encryptedData
+        );
+
+        const text = new TextDecoder().decode(decryptedData);
+        console.log('Decrypted:', text);
+
+        return text;
     } catch (e) {
-        console.error(e)
+        console.error('Encryption error:', e);
     }
 }
 ```
 
-### methods
+### Methods
 
--   `encrypt(text, key, iv, algorithm)`
--   `decrypt(base64, key, iv, algorithm)`
--   `pbkdf2(text, salt, cost, length, algorithm)`
--   `hmac256(cipher, key)`
--   `hmac512(cipher, key)`
--   `sha1(text)`
--   `sha256(text)`
--   `sha512(text)`
--   `randomUuid()`
--   `randomKey(length)`
+-   `encrypt(name: String, iv: ArrayBuffer, key: ArrayBuffer, data: ArrayBuffer) => Promise<ArrayBuffer>`
+-   `decrypt(name: String, iv: ArrayBuffer, key: ArrayBuffer, data: ArrayBuffer) => Promise<ArrayBuffer>`
+
+### Supported Algorithms
+
+-   `aes-128-cbc` - AES-128 in CBC mode
+-   `aes-192-cbc` - AES-192 in CBC mode
+-   `aes-256-cbc` - AES-256 in CBC mode
+-   `aes-128-ctr` - AES-128 in CTR mode
+-   `aes-192-ctr` - AES-192 in CTR mode
+-   `aes-256-ctr` - AES-256 in CTR mode
