@@ -2,12 +2,11 @@ package com.ably.rn;
 
 import androidx.annotation.NonNull;
 
+import android.util.Base64;
+
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
-import com.facebook.react.bridge.ReadableArray;
-import com.facebook.react.bridge.WritableNativeArray;
 
-import java.nio.ByteBuffer;
 import java.security.spec.AlgorithmParameterSpec;
 
 import javax.crypto.Cipher;
@@ -32,15 +31,15 @@ public class AesModule extends NativeAesSpec {
     @Override
     public void encrypt(
             String name,
-            ReadableArray iv,
-            ReadableArray key,
-            ReadableArray data,
+            String iv,
+            String key,
+            String data,
             Promise promise
     ) {
         try {
-            byte[] ivBytes = readableArrayToByteArray(iv);
-            byte[] keyBytes = readableArrayToByteArray(key);
-            byte[] dataBytes = readableArrayToByteArray(data);
+            byte[] ivBytes = Base64.decode(iv, Base64.DEFAULT);
+            byte[] keyBytes = Base64.decode(key, Base64.DEFAULT);
+            byte[] dataBytes = Base64.decode(data, Base64.DEFAULT);
 
             String cipherAlgorithm = getCipherAlgorithm(name);
 
@@ -51,7 +50,7 @@ public class AesModule extends NativeAesSpec {
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, ivSpec);
 
             byte[] encrypted = cipher.doFinal(dataBytes);
-            WritableNativeArray result = byteArrayToWritableArray(encrypted);
+            String result = Base64.encodeToString(encrypted, Base64.NO_WRAP);
 
             promise.resolve(result);
         } catch (Exception e) {
@@ -62,15 +61,15 @@ public class AesModule extends NativeAesSpec {
     @Override
     public void decrypt(
             String name,
-            ReadableArray iv,
-            ReadableArray key,
-            ReadableArray data,
+            String iv,
+            String key,
+            String data,
             Promise promise
     ) {
         try {
-            byte[] ivBytes = readableArrayToByteArray(iv);
-            byte[] keyBytes = readableArrayToByteArray(key);
-            byte[] dataBytes = readableArrayToByteArray(data);
+            byte[] ivBytes = Base64.decode(iv, Base64.DEFAULT);
+            byte[] keyBytes = Base64.decode(key, Base64.DEFAULT);
+            byte[] dataBytes = Base64.decode(data, Base64.DEFAULT);
 
             String cipherAlgorithm = getCipherAlgorithm(name);
 
@@ -81,7 +80,7 @@ public class AesModule extends NativeAesSpec {
             cipher.init(Cipher.DECRYPT_MODE, secretKey, ivSpec);
 
             byte[] decrypted = cipher.doFinal(dataBytes);
-            WritableNativeArray result = byteArrayToWritableArray(decrypted);
+            String result = Base64.encodeToString(decrypted, Base64.NO_WRAP);
 
             promise.resolve(result);
         } catch (Exception e) {
@@ -98,21 +97,5 @@ public class AesModule extends NativeAesSpec {
         } else {
             throw new IllegalArgumentException("Unsupported cipher algorithm: " + name);
         }
-    }
-
-    private byte[] readableArrayToByteArray(ReadableArray array) {
-        byte[] bytes = new byte[array.size()];
-        for (int i = 0; i < array.size(); i++) {
-            bytes[i] = (byte) array.getInt(i);
-        }
-        return bytes;
-    }
-
-    private WritableNativeArray byteArrayToWritableArray(byte[] bytes) {
-        WritableNativeArray array = new WritableNativeArray();
-        for (byte b : bytes) {
-            array.pushInt(b & 0xFF);
-        }
-        return array;
     }
 }

@@ -13,28 +13,6 @@
 
 RCT_EXPORT_MODULE()
 
-- (NSData *)dataFromArray:(NSArray *)array {
-    NSMutableData *data = [NSMutableData dataWithCapacity:array.count];
-    for (NSNumber *num in array) {
-        uint8_t byte = [num unsignedCharValue];
-        [data appendBytes:&byte length:1];
-    }
-    return data;
-}
-
-- (NSArray *)arrayFromData:(NSData *)data {
-    NSMutableArray *array = [NSMutableArray arrayWithCapacity:data.length];
-    const uint8_t *bytes = data.bytes;
-    for (NSUInteger i = 0; i < data.length; i++) {
-        [array addObject:@(bytes[i])];
-    }
-    return array;
-}
-
-- (CCAlgorithm)getAlgorithmFromName:(NSString *)name {
-    return kCCAlgorithmAES;
-}
-
 - (size_t)getKeySizeFromName:(NSString *)name keyData:(NSData *)keyData {
     NSUInteger keyLength = keyData.length;
     if (keyLength <= 16) {
@@ -65,15 +43,20 @@ RCT_EXPORT_MODULE()
 }
 
 RCT_EXPORT_METHOD(encrypt:(NSString *)name
-                  iv:(NSArray *)ivArray
-                  key:(NSArray *)keyArray
-                  data:(NSArray *)dataArray
+                  iv:(NSString *)ivBase64
+                  key:(NSString *)keyBase64
+                  data:(NSString *)dataBase64
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject) {
     @try {
-        NSData *ivData = [self dataFromArray:ivArray];
-        NSData *keyData = [self dataFromArray:keyArray];
-        NSData *plaintextData = [self dataFromArray:dataArray];
+        NSData *ivData = [[NSData alloc] initWithBase64EncodedString:ivBase64 options:0];
+        NSData *keyData = [[NSData alloc] initWithBase64EncodedString:keyBase64 options:0];
+        NSData *plaintextData = [[NSData alloc] initWithBase64EncodedString:dataBase64 options:0];
+
+        if (!ivData || !keyData || !plaintextData) {
+            reject(@"ENCRYPT_ERROR", @"Invalid base64 input", nil);
+            return;
+        }
 
         NSString *mode = [self getCipherModeFromName:name];
         NSData *encryptedData = nil;
@@ -85,7 +68,7 @@ RCT_EXPORT_METHOD(encrypt:(NSString *)name
         }
 
         if (encryptedData != nil) {
-            NSArray *result = [self arrayFromData:encryptedData];
+            NSString *result = [encryptedData base64EncodedStringWithOptions:0];
             resolve(result);
         } else {
             reject(@"ENCRYPT_ERROR", @"Encryption failed", nil);
@@ -96,15 +79,20 @@ RCT_EXPORT_METHOD(encrypt:(NSString *)name
 }
 
 RCT_EXPORT_METHOD(decrypt:(NSString *)name
-                  iv:(NSArray *)ivArray
-                  key:(NSArray *)keyArray
-                  data:(NSArray *)dataArray
+                  iv:(NSString *)ivBase64
+                  key:(NSString *)keyBase64
+                  data:(NSString *)dataBase64
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject) {
     @try {
-        NSData *ivData = [self dataFromArray:ivArray];
-        NSData *keyData = [self dataFromArray:keyArray];
-        NSData *ciphertextData = [self dataFromArray:dataArray];
+        NSData *ivData = [[NSData alloc] initWithBase64EncodedString:ivBase64 options:0];
+        NSData *keyData = [[NSData alloc] initWithBase64EncodedString:keyBase64 options:0];
+        NSData *ciphertextData = [[NSData alloc] initWithBase64EncodedString:dataBase64 options:0];
+
+        if (!ivData || !keyData || !ciphertextData) {
+            reject(@"DECRYPT_ERROR", @"Invalid base64 input", nil);
+            return;
+        }
 
         NSString *mode = [self getCipherModeFromName:name];
         NSData *decryptedData = nil;
@@ -116,7 +104,7 @@ RCT_EXPORT_METHOD(decrypt:(NSString *)name
         }
 
         if (decryptedData != nil) {
-            NSArray *result = [self arrayFromData:decryptedData];
+            NSString *result = [decryptedData base64EncodedStringWithOptions:0];
             resolve(result);
         } else {
             reject(@"DECRYPT_ERROR", @"Decryption failed", nil);
