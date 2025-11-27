@@ -1,17 +1,7 @@
-//
-//  Aes.m
-//  Aes
-//
-//  Created by tectiv3 on 10/02/17.
-//  Copyright (c) 2017 tectiv3. All rights reserved.
-//
-
 #import "Aes.h"
 #import <CommonCrypto/CommonCryptor.h>
 
 @implementation Aes
-
-RCT_EXPORT_MODULE()
 
 - (size_t)getKeySizeFromName:(NSString *)name keyData:(NSData *)keyData {
     NSUInteger keyLength = keyData.length;
@@ -42,12 +32,12 @@ RCT_EXPORT_MODULE()
     return @"cbc";
 }
 
-RCT_EXPORT_METHOD(encrypt:(NSString *)name
-                  iv:(NSString *)ivBase64
-                  key:(NSString *)keyBase64
-                  data:(NSString *)dataBase64
-                  resolver:(RCTPromiseResolveBlock)resolve
-                  rejecter:(RCTPromiseRejectBlock)reject) {
+- (void)encrypt:(NSString *)name
+              iv:(NSString *)ivBase64
+             key:(NSString *)keyBase64
+            data:(NSString *)dataBase64
+         resolve:(RCTPromiseResolveBlock)resolve
+          reject:(RCTPromiseRejectBlock)reject {
     @try {
         NSData *ivData = [[NSData alloc] initWithBase64EncodedString:ivBase64 options:0];
         NSData *keyData = [[NSData alloc] initWithBase64EncodedString:keyBase64 options:0];
@@ -78,12 +68,12 @@ RCT_EXPORT_METHOD(encrypt:(NSString *)name
     }
 }
 
-RCT_EXPORT_METHOD(decrypt:(NSString *)name
-                  iv:(NSString *)ivBase64
-                  key:(NSString *)keyBase64
-                  data:(NSString *)dataBase64
-                  resolver:(RCTPromiseResolveBlock)resolve
-                  rejecter:(RCTPromiseRejectBlock)reject) {
+- (void)decrypt:(NSString *)name
+             iv:(NSString *)ivBase64
+            key:(NSString *)keyBase64
+           data:(NSString *)dataBase64
+        resolve:(RCTPromiseResolveBlock)resolve
+         reject:(RCTPromiseRejectBlock)reject {
     @try {
         NSData *ivData = [[NSData alloc] initWithBase64EncodedString:ivBase64 options:0];
         NSData *keyData = [[NSData alloc] initWithBase64EncodedString:keyBase64 options:0];
@@ -204,7 +194,7 @@ RCT_EXPORT_METHOD(decrypt:(NSString *)name
         if (cryptStatus == kCCSuccess) {
             size_t finalBytes = 0;
             cryptStatus = CCCryptorFinal(cryptor,
-                                        buffer + numBytesEncrypted,
+                                        (uint8_t *)buffer + numBytesEncrypted,
                                         bufferSize - numBytesEncrypted,
                                         &finalBytes);
             numBytesEncrypted += finalBytes;
@@ -226,12 +216,12 @@ RCT_EXPORT_METHOD(decrypt:(NSString *)name
     return [self encryptCTR:data key:keyData iv:ivData name:name];
 }
 
-#ifdef RCT_NEW_ARCH_ENABLED
-- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
-    (const facebook::react::ObjCTurboModule::InitParams &)params
-{
+- (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params {
     return std::make_shared<facebook::react::NativeAesSpecJSI>(params);
 }
-#endif
+
++ (NSString *)moduleName {
+    return @"Aes";
+}
 
 @end
